@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Shield, User, Users } from 'lucide-react'
+import { GraduationCap, Shield, User, Users } from 'lucide-react'
 
 import type { User as UserType } from './types'
 
@@ -63,20 +63,26 @@ export const getUserStatusOptions = (t: (key: string) => string) => [
 ]
 
 // ============================================================================
-// User Role Configuration
+// User Role Configuration (3-tier Campus Pass model)
 // ============================================================================
 
 export const USER_ROLE = {
   USER: 1,
+  TEACHER: 5,
   ADMIN: 10,
   ROOT: 100,
 } as const
 
 export const USER_ROLES = {
   [USER_ROLE.USER]: {
-    labelKey: 'User',
+    labelKey: 'Student / Staff',
     value: USER_ROLE.USER,
     icon: User,
+  },
+  [USER_ROLE.TEACHER]: {
+    labelKey: 'Teacher / Manager',
+    value: USER_ROLE.TEACHER,
+    icon: GraduationCap,
   },
   [USER_ROLE.ADMIN]: {
     labelKey: 'Admin',
@@ -84,16 +90,28 @@ export const USER_ROLES = {
     icon: Users,
   },
   [USER_ROLE.ROOT]: {
-    labelKey: 'Root',
+    labelKey: 'Super Manager',
     value: USER_ROLE.ROOT,
     icon: Shield,
   },
 } as const
 
 export const getUserRoleOptions = (t: (key: string) => string) => [
-  { label: t('User'), value: String(USER_ROLE.USER), icon: User },
-  { label: t('Admin'), value: String(USER_ROLE.ADMIN), icon: Users },
-  { label: t('Root'), value: String(USER_ROLE.ROOT), icon: Shield },
+  {
+    label: t('Student / Staff'),
+    value: String(USER_ROLE.USER),
+    icon: User,
+  },
+  {
+    label: t('Teacher / Manager'),
+    value: String(USER_ROLE.TEACHER),
+    icon: GraduationCap,
+  },
+  {
+    label: t('Super Manager'),
+    value: String(USER_ROLE.ROOT),
+    icon: Shield,
+  },
 ]
 
 // ============================================================================

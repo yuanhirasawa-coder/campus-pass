@@ -387,3 +387,95 @@ func TestAdminUserVerificationPolicy(t *testing.T) {
 		assert.Zero(t, flows)
 	})
 }
+
+func TestUpdateUserTeacherRoleToggle(t *testing.T) {
+	_, identity, target := setupAdminUserTest(t)
+
+	// 1. Changing Student/Staff (1) -> Teacher/Manager (5) without proof is rejected
+	resp := adminUserRequest(
+		http.MethodPut,
+		"/api/user/",
+		fmt.Sprintf(`{"id":%d,"username":"managed-user","display_name":"Managed","group":"default","role":5}`, target.Id),
+		"",
+		identity,
+		common.RoleAdminUser,
+		nil,
+		UpdateUser,
+	)
+	assert.Equal(t, http.StatusForbidden, resp.Code)
+	assert.Equal(t, "SECURITY_PROOF_REQUIRED", decodeSecurityEnrollmentResponse(t, resp).Code)
+	stored, err := model.GetUserById(target.Id, false)
+	require.NoError(t, err)
+	assert.Equal(t, common.RoleCommonUser, stored.Role)
+
+	// 2. Changing Student/Staff (1) -> Teacher/Manager (5) WITH proof succeeds & bumps auth_version
+	prevAuthVersion := stored.AuthVersion
+	proof1 := issueSecurityEnrollmentProof(
+		t,
+		identity,
+		service.VerificationOperation{
+			Scope:   service.VerificationScopeAdminUserUpdate,
+			Context: []byte(fmt.Sprintf(`{"user_id":%d}`, target.Id)),
+		},
+		service.VerificationMethodPassword,
+	)
+	resp = adminUserRequest(
+		http.MethodPut,
+		"/api/user/",
+		fmt.Sprintf(`{"id":%d,"username":"managed-user","display_name":"Teacher A","group":"default","role":5}`, target.Id),
+		proof1,
+		identity,
+		common.RoleAdminUser,
+		nil,
+		UpdateUser,
+	)
+	require.True(t, decodeSecurityEnrollmentResponse(t, resp).Success, resp.Body.String())
+	stored, err = model.GetUserById(target.Id, false)
+	require.NoError(t, err)
+	assert.Equal(t, common.RoleTeacherUser, stored.Role)
+	assert.Equal(t, "Teacher A", stored.DisplayName)
+	assert.Greater(t, stored.AuthVersion, prevAuthVersion)
+
+	// 3. Changing Teacher/Manager (5) -> Student/Staff (1) WITH proof succeeds
+	proof2 := issueSecurityEnrollmentProof(
+		t,
+		identity,
+		service.VerificationOperation{
+			Scope:   service.VerificationScopeAdminUserUpdate,
+			Context: []byte(fmt.Sprintf(`{"user_id":%d}`, target.Id)),
+		},
+		service.VerificationMethodPassword,
+	)
+	resp = adminUserRequest(
+		http.MethodPut,
+		"/api/user/",
+		fmt.Sprintf(`{"id":%d,"username":"managed-user","display_name":"Student A","group":"default","role":1}`, target.Id),
+		proof2,
+		identity,
+		common.RoleAdminUser,
+		nil,
+		UpdateUser,
+	)
+	require.True(t, decodeSecurityEnrollmentResponse(t, resp).Success, resp.Body.String())
+	stored, err = model.GetUserById(target.Id, false)
+	require.NoError(t, err)
+	assert.Equal(t, common.RoleCommonUser, stored.Role)
+
+	// 4. Escalating to Admin (10) or Root (100) via UpdateUser is always rejected
+	for _, forbiddenRole := range []int{common.RoleAdminUser, common.RoleAdminUser} {
+		resp = adminUserRequest(
+			http.MethodPut,
+			"/api/user/",
+			fmt.Sprintf(`{"id":%d,"username":"managed-user","display_name":"Nope","group":"default","role":%d}`, target.Id, forbiddenRole),
+			"",
+			identity,
+			common.RoleAdminUser,
+			nil,
+			UpdateUser,
+		)
+		assert.False(t, decodeSecurityEnrollmentResponse(t, resp).Success)
+		stored, err = model.GetUserById(target.Id, false)
+		require.NoError(t, err)
+		assert.Equal(t, common.RoleCommonUser, stored.Role)
+	}
+}

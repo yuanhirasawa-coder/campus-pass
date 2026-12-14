@@ -1,361 +1,116 @@
-<div align="center">
+# Campus Pass — School & Classroom AI Quota Platform (Based on New API)
 
-![new-api](/web/public/logo.png)
+> 專為學校與課堂教學設計的 AI 模型管理與點數池發放平台，基於 [QuantumNous/new-api](https://github.com/QuantumNous/new-api)（AGPL-3.0）擴充打造。
 
-# New API
-
-**An AI gateway for models, applications, and agents**
-
-<p align="center">
-  <a href="./README.zh_CN.md">简体中文</a> |
-  <a href="./README.zh_TW.md">繁體中文</a> |
-  <strong>English</strong> |
-  <a href="./README.fr.md">Français</a> |
-  <a href="./README.ja.md">日本語</a>
-</p>
-
-<p align="center">
-  <a href="https://raw.githubusercontent.com/Calcium-Ion/new-api/main/LICENSE">
-    <img src="https://img.shields.io/github/license/Calcium-Ion/new-api?color=brightgreen" alt="license">
-  </a><!--
-  --><a href="https://github.com/Calcium-Ion/new-api/releases/latest">
-    <img src="https://img.shields.io/github/v/release/Calcium-Ion/new-api?color=brightgreen&include_prereleases" alt="release">
-  </a><!--
-  --><a href="https://hub.docker.com/r/CalciumIon/new-api">
-    <img src="https://img.shields.io/badge/docker-dockerHub-blue" alt="docker">
-  </a>
-  <a href="https://atomgit.com/QuantumNous/new-api" target="_blank">
-    <img alt="AtomGit G-Star" src="https://atomgit.com/QuantumNous/new-api/star/badge.svg"/>
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://trendshift.io/repositories/20180" target="_blank">
-    <img src="https://trendshift.io/api/badge/repositories/20180" alt="QuantumNous%2Fnew-api | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/>
-  </a>
-  <br>
-  <a href="https://hellogithub.com/repository/QuantumNous/new-api" target="_blank">
-    <img src="https://api.hellogithub.com/v1/widgets/recommend.svg?rid=539ac4217e69431684ad4a0bab768811&claim_uid=tbFPfKIDHpc4TzR" alt="Featured｜HelloGitHub" style="width: 250px; height: 54px;" width="250" height="54" />
-  </a><!--
-  -->
-  <a href="https://atomgit.com/QuantumNous/new-api" target="_blank">
-    <img alt="AtomGit G-Star" src="https://atomgit.com/QuantumNous/new-api/star/new_badge.svg" width="250" height="55" />
-  </a>
-</p>
-
-<p align="center">
-  <a href="#screenshots">Screenshots</a> •
-  <a href="#capabilities">Capabilities</a> •
-  <a href="#quick-start">Quick start</a> •
-  <a href="#deployment">Deployment</a> •
-  <a href="#development">Development</a> •
-  <a href="#documentation">Documentation</a>
-</p>
-
-</div>
+Campus Pass extends **New API** into a classroom-ready AI gateway for schools, labs, and workshops. Instead of asking teachers and students to manage raw API keys manually, Campus Pass adds three-tier academic roles, class point pools with short claim codes, date-time claim windows, automatic expiry & unused quota reclamation, and one-click OAuth 2.0 + PKCE desktop authorization for Cindy.
 
 ---
 
-## 📝 Project Description
+## Key Features / 核心特色
 
-New API is a self-hosted AI gateway for applications, agents, and teams. Connect upstream model services, expose a consistent API to your clients, and manage routing, access, usage, and costs in one place.
+### 1. Three-Tier Academic Roles / 三層校園角色權限
+- **Admin / 管理者（`RoleAdminUser` / `RoleRootUser`）**：管理模型渠道、查看全校帳本總覽（School Ledger）、提拔或調整教師權限、建立不扣個人餘額的校級點數池。
+- **Teacher / 教師（`RoleTeacherUser`）**：從個人額度原子性切分課堂預算建立點數池、即時追蹤領取進度與班級用量分析，下課後可手動或自動關閉點數池並退回未用額度。
+- **Student / 學生（`RoleCommonUser`）**：在個人總覽輸入老師提供的 6 碼短代碼或開啟領取連結，一鍵領取課堂額度並透過桌面端 OAuth 授權使用模型。
 
-Use it to share authorized model access across a team, switch providers without configuring every client again, or operate a private multi-model service with a web console. Upstreams include OpenAI, Anthropic, Google Gemini, Azure OpenAI, AWS Bedrock, Vertex AI, DeepSeek, Qwen, and other compatible services.
+### 2. Classroom Point Pools / 課程點數池（Campus Pass）
+- **6-Character Read-Aloud Claim Codes / 易讀 6 碼領取碼**：自動去除易混淆字元（`0 / O / 1 / I / L`），方便課堂口頭唸出或寫在白板讓學生直接輸入領取。
+- **Date & Time Claim Window / 指定日期時間領取區段**：可選開啟領取視窗限制（`schedule_start_at` ～ `schedule_end_at`），精準控制開放領取的起訖日期與時分。
+- **Auto-Close & Unused Quota Reclamation / 到期自動關閉與退點回收**：
+  - 到期背景排程每分鐘自動結算（`auto_close_on_expiry`），將未被領取的餘額退回教師帳戶。
+  - 支援每池開關 `reclaim_claimed_on_close`：關閉或到期時，可選擇將「學生已領取但尚未花完」的剩餘額度一併收回給教師。
+- **Pool Analytics / 課堂用量統計**：依點數池、學生與時間範圍統計 Token 消耗、成功／錯誤請求次數與活躍人數。
 
-> [!IMPORTANT]
-> - This project is intended solely for lawful and authorized AI API gateway, organization-level authentication, multi-model management, usage analytics, cost accounting, and private deployment scenarios.
-> - Users must lawfully obtain upstream API keys, accounts, model services, and interface permissions, and must comply with upstream terms of service and applicable laws and regulations.
-> - Users should ensure their use complies with upstream terms of service and applicable laws and regulations.
-> - When providing generative AI services to the public, users should comply with applicable regulatory requirements and fulfill all filing, licensing, content safety, real-name verification, log retention, tax, and upstream authorization obligations required by their jurisdiction.
+### 3. Desktop OAuth 2.0 + PKCE & Per-Site Plugin / 桌面端一鍵授權與站點插件
+- 支援符合 RFC 7636 的 OAuth 2.0 Authorization Code + PKCE 流程（僅允許 `127.0.0.1` loopback 回呼），並內建獨立授權頁面防點擊劫持（`X-Frame-Options: DENY` / `frame-ancestors 'none'`）與專屬頻率限制（適合電腦教室同 IP 大批同時登入）。
+- 支援依站點設定自動產生並下載專屬 Cindy 插件套件（`/api/cindy/plugin`）。
 
-<!-- -->
-
-> [!WARNING]
-> When operating this project as a public generative AI service or API resale service, users should first complete all required filing, licensing, content safety, real-name verification, log retention, tax, payment, and upstream authorization obligations.
-
----
-
-<a id="screenshots"></a>
-
-## Screenshots
-
-Accounts, channels, plugin installation states, usage, prices, and costs shown below are simulated data. The marketplace displays the official plugin catalog. Click an image to view it at full size.
-
-| Usage dashboard | Plugin marketplace |
-| --- | --- |
-| [![Usage dashboard with simulated requests, costs, and performance metrics](assets/screenshots/dashboard.en.jpg)](assets/screenshots/dashboard.en.jpg) | [![Official plugin marketplace with simulated installation status](assets/screenshots/plugin-marketplace.en.jpg)](assets/screenshots/plugin-marketplace.en.jpg) |
-| **Model square** | **Usage logs** |
-| [![Model square with simulated model pricing and availability](assets/screenshots/models.en.jpg)](assets/screenshots/models.en.jpg) | [![Usage logs with simulated tokens, costs, and response times](assets/screenshots/usage-logs.en.jpg)](assets/screenshots/usage-logs.en.jpg) |
+### 4. Security Hardening / 校園網路安全強化
+- **Failure-Only Sign-In Lockout**：僅於密碼錯誤達上限時鎖定，避免教室共用單一 NAT IP 時正常使用者互相鎖死。
+- **Dedicated OAuth Token Rate Limiting**：可針對單一電腦教室規模調整 `CINDY_TOKEN_RATE_LIMIT`。
 
 ---
 
-## 🤝 Trusted Partners
-
-<p align="center">
-  <em>No particular order</em>
-</p>
-
-<p align="center">
-  <a href="https://www.cherry-ai.com/" target="_blank">
-    <img src="./docs/images/cherry-studio.png" alt="Cherry Studio" height="80" />
-  </a><!--
-  --><a href="https://github.com/iOfficeAI/AionUi/" target="_blank">
-    <img src="./docs/images/aionui.png" alt="Aion UI" height="80" />
-  </a><!--
-  --><a href="https://bda.pku.edu.cn/" target="_blank">
-    <img src="./docs/images/pku.png" alt="Peking University" height="80" />
-  </a><!--
-  --><a href="https://www.aliyun.com/" target="_blank">
-    <img src="./docs/images/aliyun.png" alt="Alibaba Cloud" height="80" />
-  </a><!--
-  --><a href="https://io.net/" target="_blank">
-    <img src="./docs/images/io-net.png" alt="IO.NET" height="80" />
-  </a>
-</p>
-
----
-
-## 🙏 Special Thanks
-
-<p align="center">
-  <a href="https://www.jetbrains.com/?from=new-api" target="_blank">
-    <img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jb_beam.png" alt="JetBrains Logo" width="120" />
-  </a>
-</p>
-
-<p align="center">
-  <strong>Thanks to <a href="https://www.jetbrains.com/?from=new-api">JetBrains</a> for providing free open-source development license for this project</strong>
-</p>
-
----
-
-<a id="capabilities"></a>
-
-## Capabilities
-
-| Area | What you can do |
-| --- | --- |
-| Model access | Use OpenAI Chat Completions, Responses, Anthropic Messages, and Gemini APIs; stream responses and use tools, reasoning, and multimodal inputs where supported |
-| Routing | Configure model mappings, channel priorities and weights, retries, channel affinity, and multiple upstream keys |
-| Usage and costs | Manage quotas, subscriptions, usage logs, cache accounting, and expression-based pricing for different usage tiers |
-| Access control | Manage users, groups, fine-grained permissions, and API key restrictions; use OAuth/OIDC, passkeys, two-factor authentication, and login session management |
-| Asynchronous tasks | Extend image, video, and other task APIs with JavaScript plugins, including task status and output retrieval |
-| Web console | Configure channels and models, inspect usage and audit logs, and try models in the playground; available in English, Simplified Chinese, Traditional Chinese, French, Japanese, Russian, and Vietnamese |
-
-### Protocols and endpoints
-
-| Interface | Common endpoints |
-| --- | --- |
-| OpenAI Chat / Responses | `POST /v1/chat/completions`, `POST /v1/responses` |
-| Anthropic Messages | `POST /v1/messages` |
-| Gemini | `POST /v1beta/models/{model}:generateContent`, `POST /v1beta/models/{model}:streamGenerateContent` |
-| Realtime / Responses WebSocket | `GET /v1/realtime`, `GET /v1/responses` (WebSocket upgrade) |
-| Images / audio | `/v1/images/generations`, `/v1/images/edits`, `/v1/audio/speech`, `/v1/audio/transcriptions`, `/v1/audio/translations` |
-| Embeddings / rerank | `POST /v1/embeddings`, `POST /v1/rerank` |
-| Task plugins | `POST /v1/tasks/{pluginKey}`, `GET /v1/tasks/{taskId}`, plus routes declared by each plugin |
-
-[RelayKit](./relaykit/README.md) provides request, response, and streaming conversion between the four text protocols. Available features depend on the channel, upstream model, and conversion path; protocol-specific tools and fields may not map exactly. WebSocket support also requires a compatible upstream and channel configuration.
-
-This README describes the current source tree. Check the release notes for the version you deploy.
-
-<a id="quick-start"></a>
-
-## Quick start
-
-### Try locally with Docker
-
-This starts a single instance with SQLite and binds it to localhost:
-
-```bash
-mkdir -p data
-docker run --name new-api -d --restart unless-stopped \
-  -p 127.0.0.1:3000:3000 \
-  -e TZ=Asia/Shanghai \
-  -v "$(pwd)/data:/data" \
-  calciumion/new-api:latest
-```
-
-Open [http://localhost:3000](http://localhost:3000) and complete the setup wizard to create the administrator account. The `data` directory persists the SQLite database across container replacements.
-
-### Make your first request
-
-1. Add a channel with your upstream API key, available models, and group assignment; run a channel test.
-2. Configure model pricing and ensure the user has quota or a valid subscription.
-3. Create an API key in the console with access to the same group and models.
-4. Set your client's base URL to `http://localhost:3000/v1` for OpenAI-compatible clients and use the **New API-issued key**.
-
-Set `NEW_API_KEY` in your shell to that key. List the models accessible to it:
-
-```bash
-curl --fail-with-body http://localhost:3000/v1/models \
-  -H "Authorization: Bearer ${NEW_API_KEY}"
-```
-
-Then call Responses, replacing `your-enabled-model` with an enabled model that supports this interface:
-
-```bash
-curl --fail-with-body http://localhost:3000/v1/responses \
-  -H "Authorization: Bearer ${NEW_API_KEY}" \
-  -H "Content-Type: application/json" \
-  -d '{"model":"your-enabled-model","input":"Hello!"}'
-```
-
-<a id="deployment"></a>
-
-## Deployment
+## Quick Start / 快速部署
 
 ### Docker Compose
 
-The repository's [Compose configuration](./docker-compose.yml) starts **New API + PostgreSQL + Redis** by default. It also contains examples for MySQL and a separate ClickHouse log database.
+1. Clone this repository and copy the environment file:
 
 ```bash
-git clone https://github.com/QuantumNous/new-api.git
-cd new-api
+git clone https://github.com/yuanhirasawa-coder/campus-pass.git
+cd campus-pass
+cp .env.example .env
 ```
 
-Before starting, edit `docker-compose.yml`: replace the database and Redis example passwords in both the services and connection strings, and set a persistent random `SESSION_SECRET` (generate one with `openssl rand -hex 32`). For an HTTPS console, configure `SESSION_COOKIE_SECURE=true` and `SESSION_COOKIE_TRUSTED_URL` with its exact public HTTPS origin.
+2. Build and start with Docker Compose:
 
 ```bash
-docker compose up -d
-docker compose logs -f new-api
+docker compose up -d --build
 ```
 
-### Storage and configuration
+### Key Campus Pass Environment Variables / 重要環境變數
 
-| Component | Options |
-| --- | --- |
-| Main database | SQLite, MySQL ≥ 5.7.8, or PostgreSQL ≥ 9.6 |
-| Separate log database | Configure with `LOG_SQL_DSN`; also supports ClickHouse |
-| Cache | Optional Redis plus in-memory caching; use shared Redis when application nodes need shared rate limits |
-| Container platforms | Linux amd64 / arm64 |
+| Variable | Default | Description |
+| --- | --- | --- |
+| `TZ` | `Asia/Taipei` | Server timezone (used for logs and legacy schedule windows) |
+| `DEFAULT_LANGUAGE` | `zh-TW` | Default UI language (`zh-TW`, `zh`, `en`, `ja`, `fr`, `ru`, `vi`) |
+| `CINDY_DESKTOP_AUTH_ENABLED` | `false` | Enable desktop OAuth 2.0 + PKCE endpoints under `/api/cindy/*` |
+| `CINDY_CLIENT_ID` | `cindy-desktop` | OAuth client ID for desktop authorization |
+| `CINDY_TOKEN_TTL_DAYS` | `30` | Issued personal access token lifetime (days) |
+| `CINDY_TOKEN_RATE_LIMIT` | `120` | Per-IP token exchange requests allowed per window (`0` = unlimited) |
+| `CINDY_TOKEN_RATE_LIMIT_DURATION` | `600` | Token exchange rate-limit window in seconds |
+| `LOGIN_FAILURE_LIMIT` | `5` | Consecutive wrong-password attempts per account+IP before lock |
+| `LOGIN_FAILURE_IP_LIMIT` | `30` | Total wrong-password attempts per IP before lock |
+| `LOGIN_FAILURE_LOCK_SECONDS` | `300` | Sign-in lockout duration in seconds |
+| `CINDY_PLUGIN_TEMPLATE` | *(empty)* | Optional path to `.cindy` template package for per-site download |
+| `CINDY_PLUGIN_SLUG` | *(empty)* | Lowercase site slug used when rewriting plugin metadata |
 
-| Variable | Purpose |
-| --- | --- |
-| `SQL_DSN` | Main database connection; unset uses SQLite |
-| `LOG_SQL_DSN` | Optional separate log database connection |
-| `REDIS_CONN_STRING` | Redis connection string |
-| `SESSION_SECRET` | Persistent authentication secret; all nodes must use the same value |
-| `CRYPTO_SECRET` | Defaults to `SESSION_SECRET`; nodes sharing Redis must use the same effective value |
-| `SESSION_COOKIE_SECURE` | Set to `true` for an HTTPS console; enables Secure refresh cookies and strict refresh/logout origin checks |
-| `SESSION_COOKIE_TRUSTED_URL` | Required in Secure mode: comma-separated exact HTTPS origins, without paths or wildcards; leave unset for local HTTP |
-| `TRUSTED_PROXIES` | Trusted reverse-proxy IPs/CIDRs, or `none`; explicitly configure for your network |
+---
 
-See the [environment example](./.env.example), [environment reference](https://docs.newapi.ai/en/docs/installation/config-maintenance/environment-variables), and [authentication and session guide](./docs/authentication.md) for full configuration. Configure container variables in Compose's `environment` or `env_file`; copying `.env.example` alone does not inject variables into the container.
+## Development & Testing / 本地開發與測試
 
-For production, put the console behind HTTPS and configure your reverse proxy for streaming and WebSocket upgrades. Persist and back up the database and mounted data. Multi-node deployments must share the main database and authentication secrets; separate Redis instances or in-memory rate limiters count limits independently per node. The session guide describes propagation behavior for each topology.
+### Prerequisites
+- **Go 1.24+** (tested with Go 1.26)
+- **Bun 1.3+** (or Node.js 22+) for the React + Rsbuild frontend in `web/`
 
-Pin an image version from [Releases](https://github.com/QuantumNous/new-api/releases), review its upgrade notes, and back up before upgrading. The `latest` tag follows published builds and can change; migrations and compatibility must be assessed for your existing installation.
-
-<a id="development"></a>
-
-## Development and extensions
-
-The backend uses Go and Gin. The web console uses React 19, TypeScript, Rsbuild, TanStack, and Tailwind CSS 4. Use Bun for frontend dependencies and scripts; see [go.mod](./go.mod) for the Go language baseline and [Dockerfile](./Dockerfile) for the container build toolchain.
-
-Build the frontend before starting the backend, which embeds `web/dist`:
+### Build Frontend & Backend
 
 ```bash
-# Repository root
+# 1. Type-check and build frontend (embedded into the Go binary via go:embed)
 cd web
-bun install --frozen-lockfile
-bun run build
+bun install
+bun run build:check
+
+# 2. Build Go server binary
 cd ..
-go run .
+go build -o campus-pass .
 ```
 
-In a second terminal, start the frontend development server:
+### Run Tests
 
 ```bash
-cd web
-bun run dev -- --port 5173
+# Point pool, course group, Cindy OAuth & security guard unit tests
+go test -v ./controller -run 'TestPointPool|TestCindy|TestCourseGroup'
+go test -v ./middleware -run 'TestCindy|TestLoginFailure'
 ```
 
-Open [http://localhost:5173](http://localhost:5173); the development server proxies API requests to the backend on port 3000. For a containerized development backend, see [docker-compose.dev.yml](./docker-compose.dev.yml) and the `make dev` target in [makefile](./makefile).
+---
 
-| Location | Responsibility |
-| --- | --- |
-| `router/`, `middleware/`, `controller/` | HTTP routes, access checks, and API handlers |
-| `relay/` | Upstream adapters and request routing |
-| `service/`, `model/` | Business logic and persistence |
-| [relaykit/](./relaykit/README.md) | Independently buildable Go module for protocol DTOs and conversions |
-| [plugins/tasks/](./plugins/tasks/) | JavaScript task plugins; see [Task Plugin API v1](./docs/plugin-api/v1.md) for authoring and host boundaries |
-| `web/` | Web console; see [frontend conventions](./web/AGENTS.md) |
-| [electron/](./electron/README.md) | Desktop wrapper and packaging |
+## Architecture Overview / 目錄結構亮點
 
-Read [AGENTS.md](./AGENTS.md) before contributing. Run checks appropriate to your change, including `make test` for the Go modules and `bun check -b`, `bun run lint`, `bun run test`, and `bun run build` in `web/` for frontend changes. Changes to RelayKit must also pass `GOWORK=off go build ./...` from `relaykit/`.
-
-<a id="documentation"></a>
-
-## Documentation and community
-
-| Resource | Link |
-| --- | --- |
-| Official documentation | [Guides](https://docs.newapi.ai/en/docs) · [Installation](https://docs.newapi.ai/en/docs/installation) · [API reference](https://docs.newapi.ai/en/docs/api) |
-| Project exploration | [DeepWiki](https://deepwiki.com/QuantumNous/new-api) |
-| Questions and discussion | [FAQ](https://docs.newapi.ai/en/docs/support/faq) · [Community](https://docs.newapi.ai/en/docs/support/community-interaction) |
-| Bugs and feature requests | [GitHub Issues](https://github.com/QuantumNous/new-api/issues) |
-| Security reports | Follow the [security policy](./.github/SECURITY.md) for private reporting |
-
-For bug reports, include the version, deployment method, reproduction steps, and redacted logs. Documentation, translations, provider integrations, and focused regression tests are all welcome contributions.
+- `model/point_pool.go` — Point pool data model, atomic teacher funding, short claim code generator, date-time claim window validation, expiry auto-close, and unused quota reclamation.
+- `controller/point_pool.go` — REST API handlers under `/api/pool/*` for pool CRUD, status transitions, claim preview/redemption, school ledger, and analytics.
+- `service/point_pool_expiry_task.go` — Background ticker (1-minute interval) closing expired pools and refunding budgets.
+- `controller/cindy_auth.go`, `controller/cindy_plugin.go`, `middleware/cindy_guard.go` — OAuth 2.0 + PKCE authorization, per-site plugin bundler, framing & rate-limit guards.
+- `middleware/login_failure.go` — Failure-only login brute-force protection tailored for shared classroom NAT IPs.
+- `web/src/features/point-pools/` — Teacher/admin point pool management console, create drawer with date-time claim window picker, graduated meter, analytics panel, and student claim page.
+- `web/src/features/dashboard/components/overview/` — Role-aware overview dashboard, teacher quick-claim workspace, and admin school ledger card.
 
 ---
 
-## 🔗 Related Projects
+## Upstream Attribution & License / 上游致謝與授權條款
 
-### Upstream Projects
+This project is a derivative work of **[New API](https://github.com/QuantumNous/new-api)** by QuantumNous and its contributors (originally forked from [One API](https://github.com/songquanpeng/one-api)).
 
-| Project | Description |
-|------|------|
-| [One API](https://github.com/songquanpeng/one-api) | Original project base |
-| [Midjourney-Proxy](https://github.com/novicezk/midjourney-proxy) | Midjourney interface support |
-
-### Supporting Tools
-
-| Project | Description |
-|------|------|
-| [new-api-key-tool](https://github.com/Calcium-Ion/new-api-key-tool) | Key quota query tool |
-| [new-api-horizon](https://github.com/Calcium-Ion/new-api-horizon) | New API high-performance optimized version |
-
----
-
-## 📜 License
-
-This project is licensed under the [GNU Affero General Public License v3.0 (AGPLv3)](./LICENSE).
-
-Additional terms under AGPLv3 Section 7 apply. Modified versions must preserve
-the author attribution notice `Frontend design and development by New API
-contributors.` in the appropriate legal notices and in any prominent about,
-legal, footer, or attribution location presented by the user interface.
-
-Modified versions that present a user interface must also preserve a visible
-link to the original project: <https://github.com/QuantumNous/new-api>.
-
-This is an open-source project developed based on [One API](https://github.com/songquanpeng/one-api) (MIT License).
-
-If your organization's policies do not permit the use of AGPLv3-licensed software, or if you wish to avoid the open-source obligations of AGPLv3, please contact us at: [support@quantumnous.com](mailto:support@quantumnous.com)
-
-See [NOTICE](./NOTICE) and [third-party licenses](./THIRD-PARTY-LICENSES.md) for attribution and dependency notices.
-
----
-
-## 🌟 Star History
-
-<div align="center">
-
-[![Star History Chart](https://api.star-history.com/svg?repos=Calcium-Ion/new-api&type=Date)](https://star-history.com/#Calcium-Ion/new-api&Date)
-
-</div>
-
----
-
-<div align="center">
-
-### 💖 Thank you for using New API
-
-If this project is helpful to you, welcome to give us a ⭐️ Star！
-
-**[Official Documentation](https://docs.newapi.ai/en/docs)** • **[Issue Feedback](https://github.com/Calcium-Ion/new-api/issues)** • **[Latest Release](https://github.com/Calcium-Ion/new-api/releases)**
-
-<sub>Built with ❤️ by QuantumNous</sub>
-
-</div>
+In accordance with the upstream license, this repository is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](./LICENSE), [NOTICE](./NOTICE), and [THIRD-PARTY-LICENSES.md](./THIRD-PARTY-LICENSES.md) for complete copyright and license terms.

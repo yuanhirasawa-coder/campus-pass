@@ -22,8 +22,8 @@ import {
   Trash2,
   Power,
   PowerOff,
-  ArrowUp,
   ArrowDown,
+  GraduationCap,
   KeyRound,
   ShieldAlert,
   Link2,
@@ -68,6 +68,8 @@ const MANAGE_ACTION_TITLES: Record<AdminUserManageAction, string> = {
   enable: 'Verify to enable user',
   promote: 'Verify to promote user',
   demote: 'Verify to demote user',
+  set_teacher: 'Verify to grant teacher role',
+  unset_teacher: 'Verify to remove teacher role',
 }
 
 interface DataTableRowActionsProps {
@@ -185,6 +187,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   }
 
   const isDisabled = user.status === USER_STATUS.DISABLED
+  const isTeacher = user.role === USER_ROLE.TEACHER
   const isAdmin = user.role >= USER_ROLE.ADMIN
   const isRoot = user.role === USER_ROLE.ROOT
 
@@ -242,11 +245,20 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           </DropdownMenuItem>
         )}
 
-        {!isAdmin && (
-          <DropdownMenuItem onClick={() => handleManage('promote')}>
-            {t('Promote')}
+        {!isAdmin && !isTeacher && (
+          <DropdownMenuItem onClick={() => handleManage('set_teacher')}>
+            {t('Set as Teacher')}
             <DropdownMenuShortcut>
-              <ArrowUp size={16} />
+              <GraduationCap size={16} />
+            </DropdownMenuShortcut>
+          </DropdownMenuItem>
+        )}
+
+        {isTeacher && (
+          <DropdownMenuItem onClick={() => handleManage('unset_teacher')}>
+            {t('Remove Teacher Role')}
+            <DropdownMenuShortcut>
+              <ArrowDown size={16} />
             </DropdownMenuShortcut>
           </DropdownMenuItem>
         )}

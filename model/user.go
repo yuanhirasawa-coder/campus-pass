@@ -891,7 +891,11 @@ func (user *User) EditWithTx(tx *gorm.DB, updatePassword bool) error {
 	if err = tx.First(&current, user.Id).Error; err != nil {
 		return err
 	}
-	authChanged := (updatePassword && current.Password != newUser.Password) || current.Group != newUser.Group
+	roleChanged := newUser.Role != 0 && current.Role != newUser.Role
+	if roleChanged {
+		updates["role"] = newUser.Role
+	}
+	authChanged := (updatePassword && current.Password != newUser.Password) || current.Group != newUser.Group || roleChanged
 	if authChanged {
 		newUser.AuthVersion, err = IncrementUserAuthVersionWithTx(tx, user.Id)
 		if err != nil {

@@ -19,6 +19,9 @@ For commercial licensing, please contact support@quantumnous.com
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-mono:
+    ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'JetBrains Mono',
+    'DejaVu Sans Mono', Menlo, Consolas, monospace;
   --font-sans: var(--font-ui-sans);
   --font-public-sans: 'Public Sans Variable', 'Public Sans', sans-serif;
   /* Editorial serif token — the body face used by the `serif` font axis
@@ -95,156 +98,226 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 :root {
-  --radius: 1rem;
+  --radius: 0.625rem;
   --app-header-height: 3rem;
   /* Static build-channel fallback consumed when JS hasn't booted yet. */
   --app-rev: '2k6e8r7p';
   /* Auto starts with the browser font, including before JS applies the
    * saved preference. Explicit Sans selects Public Sans in theme-presets.css. */
-  --font-ui-sans: sans-serif;
+  --font-ui-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC',
+    'Noto Sans TC', 'Microsoft JhengHei', 'Helvetica Neue', Arial, sans-serif;
   --font-body: var(--font-ui-sans);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.692 0.141 243.716);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.95 0 0);
-  --secondary-foreground: oklch(0.42 0.16 250);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.49 0 0);
-  --accent: color-mix(in oklch, var(--primary) 12%, var(--background));
-  --accent-foreground: oklch(0.145 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.596 0.145 163.225);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.681 0.162 75.834);
-  --warning-foreground: oklch(0.145 0 0);
-  --info: oklch(0.588 0.158 241.966);
-  --info-foreground: oklch(0.985 0 0);
-  --neutral: oklch(0.708 0 0);
-  --neutral-foreground: oklch(0.145 0 0);
-  --border: oklch(0.93 0 0);
-  --input: oklch(0.93 0 0);
-  --ring: oklch(0.708 0.16 249.003);
-  --chart-1: oklch(0.72 0.18 250);
-  --chart-2: oklch(0.65 0.15 200);
-  --chart-3: oklch(0.7 0.12 280);
-  --chart-4: oklch(0.68 0.19 325);
-  --chart-5: oklch(0.68 0.16 155);
-  --overview-accent-1: oklch(0.72 0.18 250);
-  --overview-accent-2: oklch(0.65 0.15 200);
-  --overview-accent-3: oklch(0.7 0.12 280);
-  --sidebar: color-mix(in oklch, var(--foreground) 0.5%, var(--background));
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.64 0.197 253.892);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: color-mix(in oklch, var(--primary) 12%, var(--background));
-  --sidebar-accent-foreground: oklch(0.579 0.196 255.909);
-  --sidebar-border: oklch(0.93 0 0);
-  --sidebar-ring: oklch(0.58 0.2 250);
-  --skeleton-base: oklch(0.97 0 0);
-  --skeleton-highlight: oklch(0.985 0 0);
-  --table-row: var(--background);
-  --table-header: color-mix(
-    in oklch,
-    var(--foreground) 1.5%,
-    var(--background)
-  );
-  --table-header-hover: color-mix(
-    in oklch,
-    var(--foreground) 3%,
-    var(--background)
-  );
+  /* Campus Pass (場次通行證系統) Light Palette */
+  --background: #faf9fc;
+  --foreground: #1b1726;
+  --card: #ffffff;
+  --card-foreground: #1b1726;
+  --popover: #ffffff;
+  --popover-foreground: #1b1726;
+  --primary: #5b3a82;
+  --primary-foreground: #ffffff;
+  --secondary: #efeaf7;
+  --secondary-foreground: #2e2640;
+  --muted: #f4f1f9;
+  --muted-foreground: #58506b;
+  --accent: #efeaf7;
+  --accent-foreground: #4a2e6c;
+  --destructive: #c23b4b;
+  --destructive-foreground: #ffffff;
+  --success: #157f5c;
+  --success-foreground: #ffffff;
+  --warning: #c47312;
+  --warning-foreground: #ffffff;
+  --info: #5b3a82;
+  --info-foreground: #ffffff;
+  --neutral: #7b728e;
+  --neutral-foreground: #1b1726;
+  --border: #e4dfee;
+  --input: #d8d0e7;
+  --ring: #5b3a82;
+  --chart-1: #5b3a82;
+  --chart-2: #8a6bb3;
+  --chart-3: #157f5c;
+  --chart-4: #58506b;
+  --chart-5: #c47312;
+  --overview-accent-1: #5b3a82;
+  --overview-accent-2: #efeaf7;
+  --overview-accent-3: #fcfaff;
+  --sidebar: #231f2e;
+  --sidebar-foreground: #e8e3f2;
+  --sidebar-primary: #c9b6e6;
+  --sidebar-primary-foreground: #231f2e;
+  --sidebar-accent: #373047;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #332d42;
+  --sidebar-ring: #9d7ec9;
+  --skeleton-base: #efeaf7;
+  --skeleton-highlight: #f7f4fc;
+  --table-row: #ffffff;
+  --table-header: #f5f2fa;
+  --table-header-hover: #efeaf7;
   /* Disabled rows: kept subtle so they read as "quiet", not as a colored
      alert state. */
-  --table-disabled: color-mix(
-    in oklch,
-    var(--foreground) 3%,
-    var(--background)
-  );
-  --table-disabled-hover: color-mix(
-    in oklch,
-    var(--foreground) 4.5%,
-    var(--background)
-  );
-  --table-disabled-border: color-mix(
-    in oklch,
-    var(--foreground) 16%,
-    var(--background)
-  );
+  --table-disabled: #f7f5fb;
+  --table-disabled-hover: #f2eef9;
+  --table-disabled-border: #e4dfee;
+  /* Campus Pass pass-card & meter tokens */
+  --campus-stub-bg: #fcfaff;
+  --campus-border-dashed: #d4cbe6;
+  --campus-meter-track: #ddd3ec;
+  --campus-primary-soft: #efeaf7;
+  --campus-ok-soft: #e6f4ee;
+  --campus-warn-soft: #fcf0df;
+  --campus-danger-soft: #fbe9ec;
+  --campus-ink: #1b1726;
+  --campus-rule: #e4dfee;
+  --campus-block: #231f2e;
+  --campus-lavender: #c9b6e6;
+  --campus-peach: #efeaf7;
+  --campus-haze: #fcfaff;
+  --campus-haze-foreground: #1b1726;
+  --campus-on-mark: #ffffff;
 }
 
 .dark {
   /* Native controls follow the theme; Dark Reader also reads this to detect
      the built-in dark theme. */
   color-scheme: dark;
-  /* OpenAI-like dark mode with a crisp charcoal canvas. */
-  --background: oklch(0.235 0 0);
-  --foreground: oklch(0.965 0 0);
-  --card: oklch(0.285 0 0);
-  --card-foreground: oklch(0.965 0 0);
-  --popover: oklch(0.305 0 0);
-  --popover-foreground: oklch(0.965 0 0);
-  --primary: oklch(0.54 0.142 248.516);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.335 0 0);
-  --secondary-foreground: oklch(0.9 0.05 250);
-  --muted: oklch(0.305 0 0);
-  --muted-foreground: oklch(0.78 0 0);
-  --accent: color-mix(in oklch, var(--primary) 20%, var(--background));
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.696 0.17 162.48);
-  --success-foreground: oklch(0.145 0 0);
-  --warning: oklch(0.769 0.188 70.08);
-  --warning-foreground: oklch(0.145 0 0);
-  --info: oklch(0.613 0.14 239.919);
-  --info-foreground: oklch(0.145 0 0);
-  --neutral: oklch(0.76 0 0);
-  --neutral-foreground: oklch(0.155 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 17%);
-  --ring: oklch(0.554 0.148 250.726);
-  --chart-1: oklch(0.76 0.14 250);
-  --chart-2: oklch(0.76 0.13 200);
-  --chart-3: oklch(0.76 0.13 285);
-  --chart-4: oklch(0.75 0.16 325);
-  --chart-5: oklch(0.76 0.14 155);
-  --sidebar: oklch(0.225 0 0);
-  --sidebar-foreground: oklch(0.95 0 0);
-  --sidebar-primary: oklch(0.588 0.123 246.488);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: color-mix(in oklch, var(--primary) 20%, var(--background));
-  --sidebar-accent-foreground: oklch(0.9 0.05 250);
-  --sidebar-border: oklch(1 0 0 / 11%);
-  --sidebar-ring: oklch(0.7 0.17 250);
-  --skeleton-base: oklch(0.335 0 0);
-  --skeleton-highlight: oklch(0.44 0 0);
-  --table-row: var(--background);
-  --table-header: color-mix(in oklch, var(--foreground) 6%, var(--background));
-  --table-header-hover: color-mix(
+  /* Campus Pass Dark Palette */
+  --background: #14111c;
+  --foreground: #f2eef9;
+  --card: #1c1826;
+  --card-foreground: #f2eef9;
+  --popover: #221d2e;
+  --popover-foreground: #f2eef9;
+  --primary: #a986d9;
+  --primary-foreground: #181322;
+  --secondary: #2b2439;
+  --secondary-foreground: #e8e3f2;
+  --muted: #241f31;
+  --muted-foreground: #aca3be;
+  --accent: #312942;
+  --accent-foreground: #f2eef9;
+  --destructive: #e06372;
+  --destructive-foreground: #ffffff;
+  --success: #38b58b;
+  --success-foreground: #14111c;
+  --warning: #e59a3e;
+  --warning-foreground: #14111c;
+  --info: #a986d9;
+  --info-foreground: #14111c;
+  --neutral: #8e85a1;
+  --neutral-foreground: #f2eef9;
+  --border: #2f293e;
+  --input: #3b344d;
+  --ring: #a986d9;
+  --chart-1: #a986d9;
+  --chart-2: #7f61ad;
+  --chart-3: #38b58b;
+  --chart-4: #aca3be;
+  --chart-5: #e59a3e;
+  --sidebar: #181421;
+  --sidebar-foreground: #e8e3f2;
+  --sidebar-primary: #c9b6e6;
+  --sidebar-primary-foreground: #181421;
+  --sidebar-accent: #2c263b;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #2a2438;
+  --sidebar-ring: #a986d9;
+  --skeleton-base: #262033;
+  --skeleton-highlight: #322b42;
+  --table-row: #1c1826;
+  --table-header: #221d2e;
+  --table-header-hover: #2a2438;
+  --table-disabled: #1a1624;
+  --table-disabled-hover: #211c2d;
+  --table-disabled-border: #332c45;
+  --overview-accent-1: #a986d9;
+  --overview-accent-2: #2b2439;
+  --overview-accent-3: #221d2e;
+  --campus-stub-bg: #221d2e;
+  --campus-border-dashed: #453c5c;
+  --campus-meter-track: #342c47;
+  --campus-primary-soft: #2e2542;
+  --campus-ok-soft: #17332a;
+  --campus-warn-soft: #362714;
+  --campus-danger-soft: #3b1c22;
+  --campus-ink: #f2eef9;
+  --campus-rule: #2f293e;
+  --campus-block: #2c263b;
+  --campus-lavender: #7f61ad;
+  --campus-peach: #2b2439;
+  --campus-haze: #221d2e;
+  --campus-haze-foreground: #f2eef9;
+  --campus-on-mark: #181421;
+}
+
+/* Campus Pass: browser surfaces follow the palette. */
+::selection {
+  background: color-mix(in oklch, var(--primary) 22%, var(--background));
+  color: var(--foreground);
+}
+:where(input, textarea, [contenteditable='true']) {
+  caret-color: var(--primary);
+}
+:where(table, [data-slot='table']) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Campus Pass default theme: flat surfaces, single accent. */
+body:not([data-theme-preset]) [class*='overview-accent'][class*='gradient'] {
+  background-image: none;
+}
+body:not([data-theme-preset]) [class*='overview-accent-2'][class*='135deg'] {
+  background-color: var(--muted);
+}
+body:not([data-theme-preset]) .border:is(.shadow-xs, .shadow-sm) {
+  --tw-shadow: 0 0 #0000;
+}
+body:not([data-theme-preset]) [aria-hidden='true']:has(> pre.whitespace-pre) {
+  display: none;
+}
+body:not([data-theme-preset]) [data-slot='avatar-fallback'] {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+body:not([data-theme-preset]) [data-sidebar='menu-button'][data-active] {
+  font-weight: 600;
+}
+body:not([data-theme-preset]) .h-3\.5.w-0\.5.bg-sky-500\/70 {
+  background-color: var(--chart-1);
+}
+body:not([data-theme-preset]) .h-3\.5.w-0\.5.bg-rose-500\/65 {
+  background-color: var(--chart-2);
+}
+body:not([data-theme-preset]) .h-3\.5.w-0\.5.bg-slate-400\/70 {
+  background-color: var(--chart-4);
+}
+
+/* Campus Pass theme: the authenticated frame (header + sidebar) is dark ink. */
+body:not([data-theme-preset]):has(div[data-variant='inset']) header.sticky {
+  --foreground: var(--sidebar-foreground);
+  --muted-foreground: color-mix(
     in oklch,
-    var(--foreground) 9%,
-    var(--background)
+    var(--sidebar-foreground) 74%,
+    var(--sidebar)
   );
-  --table-disabled: color-mix(
-    in oklch,
-    var(--foreground) 7%,
-    var(--background)
-  );
-  --table-disabled-hover: color-mix(
-    in oklch,
-    var(--foreground) 9.5%,
-    var(--background)
-  );
-  --table-disabled-border: color-mix(
-    in oklch,
-    var(--foreground) 24%,
-    var(--background)
-  );
+  --background: var(--sidebar);
+  --muted: color-mix(in oklch, var(--sidebar-foreground) 10%, var(--sidebar));
+  --accent: color-mix(in oklch, var(--sidebar-foreground) 14%, var(--sidebar));
+  --accent-foreground: var(--sidebar-foreground);
+  --border: color-mix(in oklch, var(--sidebar-foreground) 20%, var(--sidebar));
+  --input: color-mix(in oklch, var(--sidebar-foreground) 24%, var(--sidebar));
+  color: var(--foreground);
+}
+body:not([data-theme-preset]) [data-sidebar='menu-button']:hover {
+  background-color: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+}
+body:not([data-theme-preset]) [data-sidebar='menu-button'][data-active] svg {
+  color: var(--sidebar-primary);
+}
+body:not([data-theme-preset]) [data-sidebar='group-label'] {
+  color: color-mix(in oklch, var(--sidebar-foreground) 74%, var(--sidebar));
 }

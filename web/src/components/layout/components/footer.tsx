@@ -23,6 +23,8 @@ import { useTranslation } from 'react-i18next'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { cn } from '@/lib/utils'
+import { ROLE } from '@/lib/roles'
+import { useAuthStore } from '@/stores/auth-store'
 
 interface FooterLink {
   text: string
@@ -151,6 +153,13 @@ function ProjectAttribution(props: { currentYear: number; inline?: boolean }) {
 
 export function Footer(props: FooterProps) {
   const { t } = useTranslation()
+  const { auth } = useAuthStore()
+  const { status } = useStatus()
+  // 開源屬名僅向最高權限管理者顯示（一般使用者不顯示）
+  const isSuperAdmin = auth.user?.role === ROLE.SUPER_ADMIN
+  const showLegal = Boolean(
+    status?.user_agreement_enabled || status?.privacy_policy_enabled
+  )
   const {
     systemName,
     logo: systemLogo,
@@ -236,10 +245,14 @@ export function Footer(props: FooterProps) {
               className='custom-footer text-muted-foreground min-w-0 text-center text-sm sm:text-left'
               dangerouslySetInnerHTML={{ __html: footerHtml }}
             />
-            <div className='border-border/60 text-muted-foreground/45 flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t pt-4 text-xs sm:w-auto sm:justify-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5'>
-              <LegalLinks />
-              <ProjectAttribution currentYear={currentYear} inline />
-            </div>
+            {(showLegal || isSuperAdmin) && (
+              <div className='border-border/60 text-muted-foreground/45 flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t pt-4 text-xs sm:w-auto sm:justify-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5'>
+                <LegalLinks />
+                {isSuperAdmin && (
+                  <ProjectAttribution currentYear={currentYear} inline />
+                )}
+              </div>
+            )}
           </div>
         </div>
       </footer>
@@ -300,7 +313,7 @@ export function Footer(props: FooterProps) {
             </span>
             <LegalLinks leadingSeparator />
           </div>
-          <ProjectAttribution currentYear={currentYear} />
+          {isSuperAdmin && <ProjectAttribution currentYear={currentYear} />}
         </div>
       </div>
     </footer>

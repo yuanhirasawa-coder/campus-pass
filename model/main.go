@@ -376,6 +376,10 @@ func migrateDB() error {
 		&CasbinRule{},
 		&AuthzRole{},
 		&UserAccessToken{},
+		&PointPool{},
+		&PointPoolClaim{},
+		&CourseGroup{},
+		&CourseGroupMember{},
 	)
 	if err != nil {
 		return err

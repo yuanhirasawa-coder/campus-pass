@@ -74,13 +74,13 @@ func SetApiRouter(router *gin.Engine) {
 
 		userRoute := apiRouter.Group("/user")
 		{
-			userRoute.POST("/auth/refresh", middleware.SessionCookieOriginGuard(), middleware.CriticalRateLimit(), middleware.DisableCache(), controller.RefreshAuth)
-			userRoute.POST("/auth/logout", middleware.SessionCookieOriginGuard(), middleware.CriticalRateLimit(), middleware.DisableCache(), controller.AuthLogout)
+			userRoute.POST("/auth/refresh", middleware.SessionCookieOriginGuard(), middleware.DisableCache(), controller.RefreshAuth)
+			userRoute.POST("/auth/logout", middleware.SessionCookieOriginGuard(), middleware.DisableCache(), controller.AuthLogout)
 			userRoute.POST("/register", middleware.CriticalRateLimit(), anonymousRequestBodyLimit, middleware.TurnstileCheck(), controller.Register)
 			userRoute.GET("/login/encryption-key", middleware.DisableCache(), controller.GetPasswordEncryptionKey)
-			userRoute.POST("/login", middleware.CriticalRateLimit(), middleware.DisableCache(), anonymousRequestBodyLimit, middleware.TurnstileCheck(), controller.Login)
-			userRoute.POST("/login/2fa", middleware.CriticalRateLimit(), middleware.DisableCache(), anonymousRequestBodyLimit, controller.Verify2FALogin)
-			userRoute.POST("/login/verify", middleware.CriticalRateLimit(), middleware.DisableCache(), anonymousRequestBodyLimit, controller.VerifyLogin)
+			userRoute.POST("/login", middleware.DisableCache(), anonymousRequestBodyLimit, middleware.TurnstileCheck(), middleware.LoginFailureGuard(), controller.Login)
+			userRoute.POST("/login/2fa", middleware.DisableCache(), anonymousRequestBodyLimit, middleware.LoginFailureGuard(), controller.Verify2FALogin)
+			userRoute.POST("/login/verify", middleware.DisableCache(), anonymousRequestBodyLimit, middleware.LoginFailureGuard(), controller.VerifyLogin)
 			userRoute.POST("/login/passkey/begin", middleware.CriticalRateLimit(), middleware.DisableCache(), anonymousRequestBodyLimit, controller.LoginPasskeyBegin)
 			userRoute.POST("/login/passkey/finish", middleware.CriticalRateLimit(), middleware.DisableCache(), anonymousRequestBodyLimit, controller.LoginPasskeyFinish)
 			userRoute.POST("/passkey/login/begin", middleware.CriticalRateLimit(), middleware.DisableCache(), anonymousRequestBodyLimit, controller.PasskeyLoginBegin)
@@ -294,6 +294,48 @@ func SetApiRouter(router *gin.Engine) {
 			tokenRoute.DELETE("/:id", controller.DeleteToken)
 			tokenRoute.POST("/batch", controller.DeleteTokenBatch)
 			tokenRoute.POST("/batch/keys", middleware.CriticalRateLimit(), middleware.DisableCache(), controller.GetTokenKeysBatch)
+		}
+
+		// Cindy desktop authorization (OAuth 2.0 code + PKCE, see controller/cindy_auth.go).
+		cindyRoute := apiRouter.Group("/cindy")
+		cindyRoute.Use(middleware.DisableCache())
+		{
+			cindyRoute.GET("/authorize", middleware.CindyNoFrame(), middleware.UserAuth(), controller.CindyAuthorizePreview)
+			cindyRoute.POST("/authorize", middleware.CindyNoFrame(), middleware.UserAuth(), middleware.UserCriticalRateLimit("cindy-authorize"), controller.CindyAuthorizeDecision)
+			// Own per-IP limit (CINDY_TOKEN_RATE_LIMIT) so a classroom behind one IP can sign in together.
+			cindyRoute.POST("/token", middleware.CindyTokenRateLimit(), anonymousRequestBodyLimit, controller.CindyExchangeToken)
+			cindyRoute.GET("/me", controller.CindyAccount)
+			cindyRoute.POST("/revoke", controller.CindyRevoke)
+			cindyRoute.GET("/plugin/info", controller.CindyPluginInfo)
+			cindyRoute.GET("/plugin", controller.CindyPluginDownload)
+		}
+
+		// Campus Pass point pools (teacher/admin pool sharing, student claim, admin ledger)
+		poolRoute := apiRouter.Group("/pool")
+		poolRoute.Use(middleware.DisableCache())
+		{
+			poolRoute.GET("/claim/:code", middleware.UserAuth(), controller.PreviewPointPoolClaim)
+			poolRoute.POST("/claim", middleware.UserAuth(), middleware.CriticalRateLimit(), middleware.UserCriticalRateLimit("pool-claim"), controller.ClaimPointPool)
+			poolRoute.GET("/my-claims", middleware.UserAuth(), controller.ListMyPointPoolClaims)
+
+			poolRoute.GET("/", middleware.TeacherAuth(), controller.ListPointPools)
+			poolRoute.POST("/", middleware.TeacherAuth(), middleware.CriticalRateLimit(), middleware.UserCriticalRateLimit("pool-manage"), controller.CreatePointPool)
+			poolRoute.PATCH("/:id/status", middleware.TeacherAuth(), middleware.CriticalRateLimit(), middleware.UserCriticalRateLimit("pool-manage"), controller.UpdatePointPoolStatus)
+			poolRoute.GET("/:id/claims", middleware.TeacherAuth(), controller.ListPointPoolClaims)
+			poolRoute.GET("/analytics", middleware.TeacherAuth(), controller.GetPointPoolAnalytics)
+
+			poolRoute.GET("/ledger", middleware.AdminAuth(), controller.GetSchoolLedger)
+		}
+
+		// Campus Pass course groups (join-by-code cohorts that scope point pools)
+		courseRoute := apiRouter.Group("/course")
+		courseRoute.Use(middleware.DisableCache())
+		{
+			courseRoute.POST("/join", middleware.UserAuth(), middleware.CriticalRateLimit(), middleware.UserCriticalRateLimit("course-join"), controller.JoinCourseGroup)
+			courseRoute.GET("/my", middleware.UserAuth(), controller.ListMyCourses)
+
+			courseRoute.GET("/", middleware.TeacherAuth(), controller.ListCourseGroups)
+			courseRoute.POST("/", middleware.TeacherAuth(), middleware.CriticalRateLimit(), middleware.UserCriticalRateLimit("course-manage"), controller.CreateCourseGroup)
 		}
 
 		usageRoute := apiRouter.Group("/usage")

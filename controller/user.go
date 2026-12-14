@@ -670,11 +670,18 @@ func UpdateUser(c *gin.Context) {
 		common.ApiError(c, err)
 		return
 	}
+	roleChanged := false
 	if updatedUser.Role != common.RoleGuestUser && updatedUser.Role != originUser.Role {
-		common.ApiErrorT(c, "Invalid parameters")
-		return
+		// Allow toggling strictly between Student/Staff (1) and Teacher/Manager (5) in the edit drawer.
+		if originUser.Role >= common.RoleAdminUser ||
+			(updatedUser.Role != common.RoleCommonUser && updatedUser.Role != common.RoleTeacherUser) {
+			common.ApiErrorT(c, "Invalid parameters")
+			return
+		}
+		roleChanged = true
+	} else {
+		updatedUser.Role = originUser.Role
 	}
-	updatedUser.Role = originUser.Role
 	myRole := c.GetInt("role")
 	if !canManageTargetRole(myRole, originUser.Role) {
 		common.ApiErrorT(c, "No permission to update users of same or higher permission level")
@@ -687,7 +694,7 @@ func UpdateUser(c *gin.Context) {
 	}
 	// Resetting a password or rewriting the admin permission matrix changes what
 	// the managed account can do or who can sign in to it.
-	if updatePassword || updatedUser.AdminPermissions != nil {
+	if updatePassword || updatedUser.AdminPermissions != nil || roleChanged {
 		authorization := requireAdminUserProof(c, service.VerificationScopeAdminUserUpdate, service.AdminUserContext{UserID: updatedUser.Id})
 		if authorization == nil {
 			return
@@ -695,6 +702,11 @@ func UpdateUser(c *gin.Context) {
 		auditParams["verification_method"] = authorization.Method
 		auditParams["password_reset"] = updatePassword
 		auditParams["admin_permissions_updated"] = updatedUser.AdminPermissions != nil
+		if roleChanged {
+			auditParams["role_changed"] = true
+			auditParams["old_role"] = originUser.Role
+			auditParams["new_role"] = updatedUser.Role
+		}
 	}
 	authzTouched := false
 	if err := model.DB.Transaction(func(tx *gorm.DB) error {
@@ -723,6 +735,11 @@ func UpdateUser(c *gin.Context) {
 	if err := model.PublishUserAuthCache(updatedUser.Id); err != nil {
 		common.ApiError(c, err)
 		return
+	}
+	if roleChanged {
+		if err := model.InvalidateUserTokensCache(updatedUser.Id); err != nil {
+			common.SysLog(common.LogText("failed to invalidate tokens cache for user %d: %s", updatedUser.Id, err.Error()))
+		}
 	}
 	recordManageAuditFor(c, updatedUser.Id, "user.update", auditParams)
 	c.JSON(http.StatusOK, gin.H{
@@ -1172,6 +1189,22 @@ func ManageUser(c *gin.Context) {
 		}
 		if user.Role == common.RoleCommonUser {
 			common.ApiErrorT(c, "This user is already a common user")
+			return
+		}
+		user.Role = common.RoleCommonUser
+	case "set_teacher":
+		if user.Role >= common.RoleAdminUser {
+			common.ApiErrorT(c, "Cannot change an administrator to a teacher")
+			return
+		}
+		if user.Role == common.RoleTeacherUser {
+			common.ApiErrorT(c, "This user is already a teacher")
+			return
+		}
+		user.Role = common.RoleTeacherUser
+	case "unset_teacher":
+		if user.Role != common.RoleTeacherUser {
+			common.ApiErrorT(c, "This user is not a teacher")
 			return
 		}
 		user.Role = common.RoleCommonUser

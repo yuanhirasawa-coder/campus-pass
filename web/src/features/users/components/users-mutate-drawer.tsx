@@ -75,7 +75,7 @@ import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
 import { formatQuota, parseQuotaFromDollars } from '@/lib/format'
 import { handleServerError } from '@/lib/handle-server-error'
 import { accountPasswordSchema } from '@/lib/password-policy'
-import { ROLE } from '@/lib/roles'
+import { getRoleLabel, ROLE } from '@/lib/roles'
 import { AuthOperationError } from '@/lib/secure-verification'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { useAuthStore } from '@/stores/auth-store'
@@ -119,6 +119,7 @@ export function UsersMutateDrawer({
   // Matrix as loaded from the server; an unchanged matrix is not resubmitted so
   // routine edits of an administrator do not require step-up verification.
   const loadedPermissions = useRef<AdminPermissionMatrix | undefined>(undefined)
+  const loadedRole = useRef<number | undefined>(undefined)
 
   // Fetch groups
   const { data: groupsData } = useQuery({
@@ -149,6 +150,8 @@ export function UsersMutateDrawer({
         .then((result) => {
           if (result.success && result.data) {
             loadedPermissions.current = result.data.admin_permissions
+        loadedRole.current = result.data.role
+            loadedRole.current = result.data.role
             form.reset(transformUserToFormDefaults(result.data))
           } else {
             handleServerError(result, t('Failed to load'))
@@ -157,6 +160,7 @@ export function UsersMutateDrawer({
         .catch((error) => handleServerError(error, t('Failed to load')))
     } else if (open && !isUpdate) {
       // For create, reset to defaults
+      loadedRole.current = undefined
       form.reset(USER_FORM_DEFAULT_VALUES)
     }
   }, [open, isUpdate, currentRow, form, t])
@@ -201,15 +205,31 @@ export function UsersMutateDrawer({
       ) {
         delete payload.admin_permissions
       }
-      // Resetting a password, rewriting admin permissions, or creating an
-      // administrator changes who can sign in or what they may do.
+      const originRole = loadedRole.current ?? currentRow?.role
+      const roleChanged =
+        isUpdate &&
+        !!currentRow &&
+        originRole !== undefined &&
+        originRole < ROLE.ADMIN &&
+        data.role !== undefined &&
+        data.role !== originRole
+      if (roleChanged) {
+        payload.role = data.role
+      }
+
+      // Resetting a password, rewriting admin permissions, changing role, or
+      // creating an administrator changes who can sign in or what they may do.
       let proofToken: string | undefined
       if (isUpdate && currentRow) {
-        if (payload.password || payload.admin_permissions) {
+        if (payload.password || payload.admin_permissions || roleChanged) {
+          const title =
+            roleChanged && !payload.password && !payload.admin_permissions
+              ? t('Verify to update user role')
+              : t('Verify to update user credentials')
           const proof = await requestVerification({
             scope: 'admin.user.update',
             context: { user_id: currentRow.id },
-            title: t('Verify to update user credentials'),
+            title,
             description: t(
               'Confirm your identity before changing the account {{username}}.',
               { username: currentRow.username }
@@ -326,7 +346,7 @@ export function UsersMutateDrawer({
                   )}
                 />
 
-                {!isUpdate && (
+                {!isUpdate || (currentRow && currentRow.role < ROLE.ADMIN) ? (
                   <FormField
                     control={form.control}
                     name='role'
@@ -335,14 +355,14 @@ export function UsersMutateDrawer({
                         <FormLabel>{t('Role')}</FormLabel>
                         <Select
                           items={[
-                            { value: '1', label: t('Common User') },
-                            { value: '10', label: t('Admin') },
+                            { value: '1', label: t('Student / Staff') },
+                            { value: '5', label: t('Teacher / Manager') },
                           ]}
                           onValueChange={(value) =>
                             value !== null &&
                             field.onChange(Number.parseInt(value))
                           }
-                          value={String(field.value)}
+                          value={String(field.value ?? ROLE.USER)}
                         >
                           <FormControl>
                             <SelectTrigger>
@@ -352,9 +372,11 @@ export function UsersMutateDrawer({
                           <SelectContent alignItemWithTrigger={false}>
                             <SelectGroup>
                               <SelectItem value='1'>
-                                {t('Common User')}
+                                {t('Student / Staff')}
                               </SelectItem>
-                              <SelectItem value='10'>{t('Admin')}</SelectItem>
+                              <SelectItem value='5'>
+                                {t('Teacher / Manager')}
+                              </SelectItem>
                             </SelectGroup>
                           </SelectContent>
                         </Select>
@@ -365,6 +387,17 @@ export function UsersMutateDrawer({
                       </FormItem>
                     )}
                   />
+                ) : (
+                  <div className='space-y-2'>
+                    <Label>{t('Role')}</Label>
+                    <Input
+                      value={getRoleLabel(currentRow?.role)}
+                      disabled
+                    />
+                    <p className='text-muted-foreground text-xs'>
+                      {t('Super Manager role cannot be changed here.')}
+                    </p>
+                  </div>
                 )}
 
                 <FormField

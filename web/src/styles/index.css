@@ -745,3 +745,98 @@ For commercial licensing, please contact support@quantumnous.com
     display: none;
   }
 }
+
+
+/* cp-landing-v1 */
+/* Campus Pass public landing (Persuade surface).
+   Scoped under .cp-landing so the restrained app shell keeps its flat tokens. */
+.cp-landing {
+  position: relative;
+  isolation: isolate;
+}
+.cp-landing__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cp-landing__glow::before,
+.cp-landing__glow::after {
+  content: '';
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(64px);
+}
+.cp-landing__glow::before {
+  top: -9rem;
+  right: -6rem;
+  width: 34rem;
+  height: 34rem;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--primary) 24%, transparent),
+    transparent 70%
+  );
+  opacity: 0.55;
+}
+.cp-landing__glow::after {
+  top: 64%;
+  left: -12rem;
+  width: 32rem;
+  height: 32rem;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--chart-2) 20%, transparent),
+    transparent 70%
+  );
+  opacity: 0.4;
+}
+/* Real elevation on the Persuade surface (the app shell deliberately flattens
+   .shadow-sm; these scoped classes opt back in). */
+.cp-landing .cp-surface {
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in oklch, var(--foreground) 6%, transparent),
+    0 24px 50px -32px rgba(0, 0, 0, 0.55);
+}
+.cp-landing .cp-pass {
+  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.7);
+}
+.cp-landing .cp-cell {
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+.cp-landing .cp-cell:hover {
+  background-color: color-mix(in oklch, var(--primary) 7%, transparent);
+}
+.cp-landing .cp-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background: color-mix(in oklch, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+@keyframes cp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+.cp-landing .cp-animate-rise {
+  animation: cp-rise 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-landing .cp-animate-rise {
+    animation: none;
+  }
+}

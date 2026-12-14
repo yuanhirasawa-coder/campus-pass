@@ -55,8 +55,21 @@ var accessTokenRouteRules = map[string]accessTokenRouteRule{
 	"POST /api/oauth/wechat/bind":         accessTokenScopeRule("account_security:write"),
 	"POST /api/oauth/telegram/bind/start": accessTokenSessionRule,
 	"GET /api/oauth/:provider":            accessTokenSessionRule,
-	"GET /api/verify/methods":             accessTokenAnyRule,
-	"POST /api/verify":                    accessTokenAnyRule,
+	// Cindy desktop consent needs a browser session; tokens cannot approve.
+	"GET /api/cindy/authorize":  accessTokenSessionRule,
+	"POST /api/cindy/authorize": accessTokenSessionRule,
+	// Campus Pass point pools require a browser session.
+	"GET /api/pool/claim/:code":  accessTokenSessionRule,
+	"POST /api/pool/claim":       accessTokenSessionRule,
+	"GET /api/pool/my-claims":    accessTokenSessionRule,
+	"GET /api/pool/":             accessTokenSessionRule,
+	"POST /api/pool/":            accessTokenSessionRule,
+	"PATCH /api/pool/:id/status": accessTokenSessionRule,
+	"GET /api/pool/:id/claims":   accessTokenSessionRule,
+	"GET /api/pool/analytics":    accessTokenSessionRule,
+	"GET /api/pool/ledger":       accessTokenSessionRule,
+	"GET /api/verify/methods":    accessTokenAnyRule,
+	"POST /api/verify":           accessTokenAnyRule,
 
 	// router/api-router.go: /api/user (self)
 	"GET /api/user/sessions":                       accessTokenSessionRule,

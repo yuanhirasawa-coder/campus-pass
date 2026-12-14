@@ -70,6 +70,15 @@ var accessTokenExemptRoutes = []string{
 	// API key authentication (TokenAuthReadOnly).
 	"GET /api/usage/token/",
 	"GET /api/log/token",
+
+	// Cindy desktop token exchange and model-token endpoints.
+	"POST /api/cindy/token",
+	"GET /api/cindy/me",
+	"POST /api/cindy/revoke",
+
+	// Public Cindy plugin download (no secrets; site name and address only).
+	"GET /api/cindy/plugin/info",
+	"GET /api/cindy/plugin",
 }
 
 // accessTokenHelperRoutes are declared through handlePermissionRoute outside

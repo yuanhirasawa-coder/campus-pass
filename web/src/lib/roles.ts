@@ -19,8 +19,9 @@ For commercial licensing, please contact support@quantumnous.com
 import { t } from 'i18next'
 
 export const ROLE = {
-  GUEST: 0, // 后续如果需要用到这个角色那就再加，同语先留一下
+  GUEST: 0,
   USER: 1,
+  TEACHER: 5,
   ADMIN: 10,
   SUPER_ADMIN: 100,
 } as const
@@ -30,9 +31,10 @@ export type RoleValue = (typeof ROLE)[keyof typeof ROLE]
 const DEFAULT_ROLE = ROLE.GUEST
 
 const ROLE_LABEL_KEYS: Record<RoleValue, string> = {
-  [ROLE.SUPER_ADMIN]: 'Super Admin',
+  [ROLE.SUPER_ADMIN]: 'Super Manager',
   [ROLE.ADMIN]: 'Admin',
-  [ROLE.USER]: 'User',
+  [ROLE.TEACHER]: 'Teacher / Manager',
+  [ROLE.USER]: 'Student / Staff',
   [ROLE.GUEST]: 'Guest',
 }
 

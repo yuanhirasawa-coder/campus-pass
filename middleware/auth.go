@@ -135,6 +135,12 @@ func UserAuth() func(c *gin.Context) {
 	}
 }
 
+func TeacherAuth() func(c *gin.Context) {
+	return func(c *gin.Context) {
+		authHelper(c, common.RoleTeacherUser)
+	}
+}
+
 func AdminAuth() func(c *gin.Context) {
 	return func(c *gin.Context) {
 		authHelper(c, common.RoleAdminUser)
